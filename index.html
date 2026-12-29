@@ -211,7 +211,7 @@
     .thumb-box img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -310,12 +310,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 6px;
+    }
+
+    #modalImageSlot {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .carousel-wrap img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -367,6 +376,10 @@
       color: var(--accent);
       text-decoration: none;
       font-size: 0.9rem;
+    }
+
+    .ext-link[hidden] {
+      display: none !important;
     }
 
     .alt-name {
@@ -484,11 +497,10 @@
           <div id="modalAltName" class="alt-name" hidden></div>
 
           <div id="modalCollections" class="pill-row" hidden></div>
-          <div id="modalCharacters" class="pill-row" hidden></div>
 
           <div id="modalDateRow" class="meta-line" hidden>
             <strong>Release Date:</strong>
-            <button id="modalDateBtn" class="meta-link" type="button"></button>
+            <span id="modalDateValue"></span>
           </div>
           <div id="modalCountryRow" class="meta-line" hidden>
             <strong>Release Country:</strong>
@@ -549,6 +561,10 @@
   <script>
     const STORAGE_KEY = "md_dmj_collection_status_v1";
     const SHARE_PARAM = "md_dmj_status";
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ];
     let allItems = [];
     let statusMap = loadStatuses();
     let pendingSharedMap = null;
@@ -711,6 +727,34 @@
         .replace(/"/g, "&quot;");
     }
 
+    function parseDateParts(rawDate) {
+      const datePart = String(rawDate || "").trim().slice(0, 10);
+      const fullMatch = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (fullMatch) {
+        const year = fullMatch[1];
+        const monthIdx = Number(fullMatch[2]) - 1;
+        const day = Number(fullMatch[3]);
+        const monthName = MONTH_NAMES[monthIdx];
+        if (monthName) {
+          return { prefix: monthName + " " + day + ", ", year };
+        }
+      }
+      const ymMatch = datePart.match(/^(\d{4})-(\d{2})$/);
+      if (ymMatch) {
+        const year = ymMatch[1];
+        const monthIdx = Number(ymMatch[2]) - 1;
+        const monthName = MONTH_NAMES[monthIdx];
+        if (monthName) {
+          return { prefix: monthName + " ", year };
+        }
+      }
+      const yMatch = datePart.match(/^(\d{4})$/);
+      if (yMatch) {
+        return { prefix: "", year: yMatch[1] };
+      }
+      return { prefix: datePart, year: "" };
+    }
+
     function populateCountries(items) {
       const select = document.getElementById("countryFilter");
       const countries = [...new Set(items.map((i) => i.country).filter(Boolean))].sort();
@@ -838,10 +882,12 @@
       document.getElementById("modalTitle").textContent = item.mdName || "Unnamed";
 
       const extLink = document.getElementById("modalExtLink");
-      if (item.link) {
-        extLink.href = item.link;
+      const cleanLink = (item.link || "").trim();
+      if (cleanLink) {
+        extLink.href = cleanLink;
         extLink.hidden = false;
       } else {
+        extLink.removeAttribute("href");
         extLink.hidden = true;
       }
 
@@ -862,27 +908,20 @@
         colEl.hidden = true;
       }
 
-      const charEl = document.getElementById("modalCharacters");
-      if (item.characters.length) {
-        charEl.hidden = false;
-        charEl.innerHTML = item.characters
-          .map((c) => `<button class="pill" type="button">${escapeHtml(c)}</button>`)
-          .join("");
-        charEl.querySelectorAll(".pill").forEach((b) =>
-          b.addEventListener("click", () => triggerSearch(b.textContent))
-        );
-      } else {
-        charEl.hidden = true;
-      }
-
       const dateRow = document.getElementById("modalDateRow");
-      const dateBtn = document.getElementById("modalDateBtn");
+      const dateValue = document.getElementById("modalDateValue");
       if (item.date) {
-        const yearOnly = item.date.slice(0, 4);
-        dateBtn.textContent = yearOnly;
-        dateBtn.onclick = () => triggerSearch(yearOnly);
+        const { prefix, year } = parseDateParts(item.date);
+        dateValue.innerHTML = year
+          ? `${escapeHtml(prefix)}<button type="button" class="meta-link" id="modalYearLink">${escapeHtml(year)}</button>`
+          : escapeHtml(prefix);
+        const yearLink = document.getElementById("modalYearLink");
+        if (yearLink) {
+          yearLink.addEventListener("click", () => triggerSearch(year));
+        }
         dateRow.hidden = false;
       } else {
+        dateValue.textContent = "";
         dateRow.hidden = true;
       }
 
