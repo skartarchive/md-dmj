@@ -49,36 +49,42 @@ export async function onRequestGet({ env }) {
       startCursor = data.next_cursor;
     }
 
-    const items = allResults.map((page) => {
-      const p = page.properties || {};
+    const items = allResults
+      .filter((page) => {
+        const p = page.properties || {};
+        const subItems = p["Sub-item"]?.relation || [];
+        return subItems.length === 0;
+      })
+      .map((page) => {
+        const p = page.properties || {};
 
-      const mdName =
-        (p["MD Name"]?.title || []).map((t) => t.plain_text).join("").trim() || "";
-      const altName =
-        (p["Alt Name"]?.rich_text || []).map((t) => t.plain_text).join("").trim() || "";
-      const collection = (p["Collection"]?.multi_select || []).map((o) => o.name);
-      const characters = (p["Characters"]?.multi_select || []).map((o) => o.name);
-      const types = (p["Type"]?.multi_select || []).map((o) => o.name);
-      const img1 = (p["IMG1"]?.url || "").trim();
-      const img2 = (p["IMG2"]?.url || "").trim();
-      const date = p["Date"]?.date?.start || "";
-      const country = p["Country"]?.select?.name || "";
-      const link = (p["Link"]?.url || "").trim();
+        const mdName =
+          (p["MD Name"]?.title || []).map((t) => t.plain_text).join("").trim() || "";
+        const altName =
+          (p["Alt Name"]?.rich_text || []).map((t) => t.plain_text).join("").trim() || "";
+        const collection = (p["Collection"]?.multi_select || []).map((o) => o.name);
+        const characters = (p["Characters"]?.multi_select || []).map((o) => o.name);
+        const types = (p["Type"]?.multi_select || []).map((o) => o.name);
+        const img1 = (p["IMG1"]?.url || "").trim();
+        const img2 = (p["IMG2"]?.url || "").trim();
+        const date = p["Date"]?.date?.start || "";
+        const country = p["Country"]?.select?.name || "";
+        const link = (p["Link"]?.url || "").trim();
 
-      return {
-        id: page.id,
-        mdName,
-        altName,
-        collection,
-        characters,
-        types,
-        img1,
-        img2,
-        date,
-        country,
-        link,
-      };
-    });
+        return {
+          id: page.id,
+          mdName,
+          altName,
+          collection,
+          characters,
+          types,
+          img1,
+          img2,
+          date,
+          country,
+          link,
+        };
+      });
 
     return new Response(JSON.stringify({ items }), {
       headers: {
