@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&lt;Debut or Die!&gt; MD List</title>
+  <meta name="application-name" content="<Debut or Die!> MD List" />
+  <meta property="og:title" content="<Debut or Die!> MD List" />
+  <style>
+    :root {
+      --bg: #f3f4fc;
+      --surface: #ffffff;
+      --border: #6c73c4;
+      --border-soft: #b8bce8;
+      --accent: #636bc2;
+      --accent-soft: #eceefa;
+      --text: #111322;
+      --muted: #525775;
+      --green: #3c8c2e;
+      --red: #c40c0c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 28px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 18px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .help-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .help-btn:hover { background: #dfe3f8; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-input {
+      flex: 1 1 300px;
+      max-width: 440px;
+      height: 40px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .filter-select {
+      height: 40px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .marks-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      margin-left: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .marks-toggle input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .share-btn {
+      height: 40px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .share-btn:hover { background: #dce0f7; }
+
+    .share-btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .share-btn.primary:hover { background: #4f57b0; }
+
+    .share-btn.ghost {
+      background: #fff;
+      color: var(--muted);
+      border-color: var(--border-soft);
+    }
+
+    .share-btn.ghost:hover { background: #f5f6fc; }
+
+    .import-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .share-notice {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      min-height: 1.1em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 28px 34px;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    }
+
+    .card {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: center;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2.5px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .card:hover .thumb-box { border-color: #3f47a8; }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-missing {
+      font-size: 0.85rem;
+      color: var(--red);
+      padding: 8px;
+    }
+
+    .mark-badge {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      font-size: 1.45rem;
+      line-height: 1;
+      font-weight: 900;
+      text-shadow: 0 0 4px #fff, 0 0 6px #fff;
+      pointer-events: none;
+    }
+
+    .mark-owned { color: var(--green); }
+    .mark-wishlist { color: var(--red); }
+
+    .card-title {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+      font-size: 0.95rem;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(114, 120, 198, 0.34);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .backdrop.open { display: flex; }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 32px 36px;
+    }
+
+    .modal.compact {
+      max-width: 520px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      line-height: 1;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+
+    .carousel-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2.5px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-btn.prev { left: -17px; }
+    .carousel-btn.next { right: -17px; }
+    .carousel-btn.hidden { display: none; }
+
+    .detail-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-right: 28px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 800;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .alt-name {
+      margin: 4px 0 10px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .pill {
+      padding: 3px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .pill:hover { background: #dce0f7; }
+
+    .meta-line {
+      margin: 4px 0;
+      font-size: 0.98rem;
+    }
+
+    .meta-link {
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+    }
+
+    .page-content {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .page-content img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="panel">
+      <div class="header-top">
+        <div>
+          <h1>&lt;Debut or Die!&gt; MD List</h1>
+          <div class="subtitle">데뷔 못 하면 죽는 병 걸림</div>
+        </div>
+        <button id="helpBtn" class="help-btn" type="button" aria-label="Guideline">?</button>
+      </div>
+
+      <div class="controls">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search (comma = AND, e.g. 2025, Exhibition)..."
+        />
+        <select id="countryFilter" class="filter-select" aria-label="Country">
+          <option value="">Country</option>
+        </select>
+        <select id="statusFilter" class="filter-select" aria-label="Collection Status">
+          <option value="">Collection Status</option>
+          <option value="Owned">Owned</option>
+          <option value="Wishlist">Wishlist</option>
+        </select>
+        <label class="marks-toggle">
+          <span>Show marks</span>
+          <input id="showMarks" type="checkbox" />
+        </label>
+        <button id="shareStatusBtn" class="share-btn" type="button">Share status</button>
+      </div>
+      <div id="shareNotice" class="share-notice" aria-live="polite"></div>
+    </header>
+
+    <main class="panel">
+      <div id="grid" class="grid"></div>
+      <div id="statusMsg" class="status-msg">Loading items...</div>
+    </main>
+  </div>
+
+  <!-- Item Detail Pop-up -->
+  <div id="itemModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button id="closeItemModal" class="close-btn" type="button" aria-label="Close">&times;</button>
+      <div class="detail-layout">
+        <div class="carousel-wrap">
+          <button id="prevImg" class="carousel-btn prev hidden" type="button" aria-label="Previous image">&lt;</button>
+          <div id="modalImageSlot"></div>
+          <button id="nextImg" class="carousel-btn next hidden" type="button" aria-label="Next image">&gt;</button>
+        </div>
+
+        <div>
+          <div class="detail-title-row">
+            <h2 id="modalTitle" class="detail-title"></h2>
+            <a id="modalExtLink" class="ext-link" href="#" target="_blank" rel="noopener noreferrer" title="Open link" hidden>&#8599;</a>
+          </div>
+          <div id="modalAltName" class="alt-name" hidden></div>
+
+          <div id="modalCollections" class="pill-row" hidden></div>
+          <div id="modalCharacters" class="pill-row" hidden></div>
+
+          <div id="modalDateRow" class="meta-line" hidden>
+            <strong>Release Date:</strong>
+            <button id="modalDateBtn" class="meta-link" type="button"></button>
+          </div>
+          <div id="modalCountryRow" class="meta-line" hidden>
+            <strong>Release Country:</strong>
+            <button id="modalCountryBtn" class="meta-link" type="button"></button>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <select id="modalStatusSelect" class="filter-select" aria-label="Collection Status">
+              <option value="">Collection Status</option>
+              <option value="Owned">Owned</option>
+              <option value="Wishlist">Wishlist</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="modalPageContent" class="page-content"></div>
+    </div>
+  </div>
+
+  <!-- Guideline Pop-up -->
+  <div id="helpModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button id="closeHelpModal" class="close-btn" type="button" aria-label="Close">&times;</button>
+      <h2 style="margin-top:0;">&lt;Debut or Die!&gt; MD List — Guideline</h2>
+      <p>
+        Separate multiple keywords with commas to match items that contain <strong>all</strong> of them
+        (for example, <code>2025, Exhibition</code>). Search covers MD Name, Alt Name, Collection,
+        Characters, Type, Date, and Country.
+      </p>
+      <p>
+        Click any item card to view extra images, links, and page notes, and set its Collection Status
+        (saved locally in your browser). Check <strong>Show marks</strong> to show a green check for
+        Owned items and a red heart for Wishlist items.
+      </p>
+      <p>
+        Click <strong>Share status</strong> to copy a shareable link containing your Owned and Wishlist
+        marks. Opening that link on a device with existing marks prompts you to either
+        <strong>Merge</strong> or <strong>Replace</strong> them.
+      </p>
+    </div>
+  </div>
+
+  <!-- Shared Status Import Prompt (Merge vs. Replace) -->
+  <div id="importModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal compact">
+      <button id="closeImportModal" class="close-btn" type="button" aria-label="Close">&times;</button>
+      <h2 style="margin-top:0;">Import shared Collection Status</h2>
+      <p id="importSummary" style="line-height:1.55; margin-bottom:0;"></p>
+      <div class="import-actions">
+        <button id="importMergeBtn" class="share-btn primary" type="button">Merge</button>
+        <button id="importReplaceBtn" class="share-btn" type="button">Replace</button>
+        <button id="importCancelBtn" class="share-btn ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "md_dmj_collection_status_v1";
+    const SHARE_PARAM = "md_dmj_status";
+    let allItems = [];
+    let statusMap = loadStatuses();
+    let pendingSharedMap = null;
+    let activeItem = null;
+    let activeImages = [];
+    let activeImgIdx = 0;
+
+    function loadStatuses() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function persistStatuses() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(statusMap));
+      } catch {}
+    }
+
+    function saveStatus(id, val) {
+      if (val) statusMap[id] = val;
+      else delete statusMap[id];
+      persistStatuses();
+    }
+
+    function encodeStatusPayload(map) {
+      const compact = {};
+      for (const [id, st] of Object.entries(map || {})) {
+        if (st === "Owned") compact[id] = "O";
+        else if (st === "Wishlist") compact[id] = "W";
+      }
+      const bytes = new TextEncoder().encode(JSON.stringify(compact));
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeStatusPayload(encoded) {
+      const pad = "=".repeat((4 - (encoded.length % 4)) % 4);
+      const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/") + pad;
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      const restored = {};
+      for (const [id, code] of Object.entries(parsed || {})) {
+        if (code === "O") restored[id] = "Owned";
+        else if (code === "W") restored[id] = "Wishlist";
+      }
+      return restored;
+    }
+
+    function clearShareHash() {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function applySharedStatusFromHash() {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) return;
+      const params = new URLSearchParams(hash);
+      const raw = params.get(SHARE_PARAM);
+      if (!raw) return;
+      try {
+        const imported = decodeStatusPayload(raw);
+        const incomingCount = Object.keys(imported).length;
+        if (!incomingCount) {
+          clearShareHash();
+          return;
+        }
+
+        const existingCount = Object.keys(statusMap).filter(
+          (k) => statusMap[k] === "Owned" || statusMap[k] === "Wishlist"
+        ).length;
+
+        if (existingCount === 0) {
+          statusMap = imported;
+          persistStatuses();
+          document.getElementById("showMarks").checked = true;
+          clearShareHash();
+          setNotice("Loaded " + incomingCount + " shared Collection Status mark(s) into this device.");
+          return;
+        }
+
+        pendingSharedMap = imported;
+        document.getElementById("importSummary").textContent =
+          "This link contains " +
+          incomingCount +
+          " shared mark(s), and this device already has " +
+          existingCount +
+          " saved mark(s). Choose Merge to keep your current marks and add/update the shared ones, or Replace to overwrite your local marks.";
+        document.getElementById("importModal").classList.add("open");
+      } catch {
+        clearShareHash();
+        setNotice("Could not read shared Collection Status link.");
+      }
+    }
+
+    let noticeTimer = null;
+    function setNotice(msg) {
+      const el = document.getElementById("shareNotice");
+      el.textContent = msg;
+      clearTimeout(noticeTimer);
+      if (msg) {
+        noticeTimer = setTimeout(() => { el.textContent = ""; }, 5000);
+      }
+    }
+
+    async function shareCollectionStatus() {
+      const entries = Object.entries(statusMap).filter(
+        ([, v]) => v === "Owned" || v === "Wishlist"
+      );
+      if (!entries.length) {
+        setNotice("No Owned or Wishlist marks to share yet.");
+        return;
+      }
+
+      const encoded = encodeStatusPayload(statusMap);
+      const shareUrl =
+        window.location.origin +
+        window.location.pathname +
+        "#" +
+        SHARE_PARAM +
+        "=" +
+        encoded;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "<Debut or Die!> MD List",
+            text: "My Collection Status (" + entries.length + " items)",
+            url: shareUrl,
+          });
+          setNotice("Shared " + entries.length + " Collection Status mark(s).");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          setNotice("Copied shareable status link (" + entries.length + " items).");
+          return;
+        } catch {}
+      }
+
+      window.prompt("Copy this link to share your Collection Status:", shareUrl);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function populateCountries(items) {
+      const select = document.getElementById("countryFilter");
+      const countries = [...new Set(items.map((i) => i.country).filter(Boolean))].sort();
+      select.innerHTML =
+        '<option value="">Country</option>' +
+        countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    }
+
+    function getFilteredItems() {
+      const rawQuery = document.getElementById("searchInput").value;
+      const terms = rawQuery
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+      const country = document.getElementById("countryFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      return allItems.filter((item) => {
+        if (country && item.country !== country) return false;
+        const itemStatus = statusMap[item.id] || "";
+        if (status && itemStatus !== status) return false;
+
+        if (!terms.length) return true;
+        const searchable = [
+          item.mdName,
+          item.altName,
+          ...item.collection,
+          ...item.characters,
+          ...item.types,
+          item.date,
+          item.country,
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return terms.every((term) => searchable.includes(term));
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      const statusMsg = document.getElementById("statusMsg");
+      const showMarks = document.getElementById("showMarks").checked;
+      const filtered = getFilteredItems();
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        statusMsg.style.display = "block";
+        statusMsg.textContent = "No matching items found.";
+        return;
+      }
+
+      statusMsg.style.display = "none";
+      grid.innerHTML = filtered
+        .map((item) => {
+          const title = item.mdName || "Unnamed";
+          const itemStatus = statusMap[item.id] || "";
+          let badge = "";
+          if (showMarks && itemStatus === "Owned") {
+            badge = '<span class="mark-badge mark-owned" title="Owned">&#10003;</span>';
+          } else if (showMarks && itemStatus === "Wishlist") {
+            badge = '<span class="mark-badge mark-wishlist" title="Wishlist">&#9829;</span>';
+          }
+
+          const imgHtml = item.img1
+            ? `<img src="${escapeHtml(item.img1)}" alt="${escapeHtml(title)}" loading="lazy" />`
+            : `<span class="img-missing">Image Unavailable</span>`;
+
+          return `
+            <button class="card" type="button" data-id="${escapeHtml(item.id)}">
+              <div class="thumb-box">
+                ${imgHtml}
+                ${badge}
+              </div>
+              <div class="card-title">${escapeHtml(title)}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll(".card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = allItems.find((i) => i.id === btn.dataset.id);
+          if (found) openItemModal(found);
+        });
+      });
+    }
+
+    function renderCarouselImage() {
+      const slot = document.getElementById("modalImageSlot");
+      const prevBtn = document.getElementById("prevImg");
+      const nextBtn = document.getElementById("nextImg");
+
+      if (!activeImages.length) {
+        slot.innerHTML = '<span class="img-missing">Image Unavailable</span>';
+      } else {
+        slot.innerHTML = `<img src="${escapeHtml(activeImages[activeImgIdx])}" alt="${escapeHtml(
+          activeItem?.mdName || "Unnamed"
+        )}" />`;
+      }
+
+      const multi = activeImages.length > 1;
+      prevBtn.classList.toggle("hidden", !multi);
+      nextBtn.classList.toggle("hidden", !multi);
+    }
+
+    function triggerSearch(text) {
+      document.getElementById("searchInput").value = text;
+      closeModals();
+      renderGrid();
+    }
+
+    function triggerCountryFilter(country) {
+      document.getElementById("countryFilter").value = country;
+      closeModals();
+      renderGrid();
+    }
+
+    async function openItemModal(item) {
+      activeItem = item;
+      activeImages = [item.img1, item.img2].filter(Boolean);
+      activeImgIdx = 0;
+      renderCarouselImage();
+
+      document.getElementById("modalTitle").textContent = item.mdName || "Unnamed";
+
+      const extLink = document.getElementById("modalExtLink");
+      if (item.link) {
+        extLink.href = item.link;
+        extLink.hidden = false;
+      } else {
+        extLink.hidden = true;
+      }
+
+      const altEl = document.getElementById("modalAltName");
+      altEl.textContent = item.altName;
+      altEl.hidden = !item.altName;
+
+      const colEl = document.getElementById("modalCollections");
+      if (item.collection.length) {
+        colEl.hidden = false;
+        colEl.innerHTML = item.collection
+          .map((c) => `<button class="pill" type="button">${escapeHtml(c)}</button>`)
+          .join("");
+        colEl.querySelectorAll(".pill").forEach((b) =>
+          b.addEventListener("click", () => triggerSearch(b.textContent))
+        );
+      } else {
+        colEl.hidden = true;
+      }
+
+      const charEl = document.getElementById("modalCharacters");
+      if (item.characters.length) {
+        charEl.hidden = false;
+        charEl.innerHTML = item.characters
+          .map((c) => `<button class="pill" type="button">${escapeHtml(c)}</button>`)
+          .join("");
+        charEl.querySelectorAll(".pill").forEach((b) =>
+          b.addEventListener("click", () => triggerSearch(b.textContent))
+        );
+      } else {
+        charEl.hidden = true;
+      }
+
+      const dateRow = document.getElementById("modalDateRow");
+      const dateBtn = document.getElementById("modalDateBtn");
+      if (item.date) {
+        const yearOnly = item.date.slice(0, 4);
+        dateBtn.textContent = yearOnly;
+        dateBtn.onclick = () => triggerSearch(yearOnly);
+        dateRow.hidden = false;
+      } else {
+        dateRow.hidden = true;
+      }
+
+      const countryRow = document.getElementById("modalCountryRow");
+      const countryBtn = document.getElementById("modalCountryBtn");
+      if (item.country) {
+        countryBtn.textContent = item.country;
+        countryBtn.onclick = () => triggerCountryFilter(item.country);
+        countryRow.hidden = false;
+      } else {
+        countryRow.hidden = true;
+      }
+
+      const statusSel = document.getElementById("modalStatusSelect");
+      statusSel.value = statusMap[item.id] || "";
+      statusSel.onchange = () => {
+        saveStatus(item.id, statusSel.value);
+        renderGrid();
+      };
+
+      const contentEl = document.getElementById("modalPageContent");
+      contentEl.textContent = "Loading page content...";
+      document.getElementById("itemModal").classList.add("open");
+
+      try {
+        const res = await fetch(`/api/item/${encodeURIComponent(item.id)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load content.");
+        contentEl.innerHTML = renderBlocks(data.blocks || []);
+      } catch (err) {
+        contentEl.textContent = err.message;
+      }
+    }
+
+    function renderRichText(segments) {
+      return (segments || [])
+        .map((s) => {
+          let html = escapeHtml(s.text);
+          if (s.code) html = `<code>${html}</code>`;
+          if (s.bold) html = `<strong>${html}</strong>`;
+          if (s.italic) html = `<em>${html}</em>`;
+          if (s.href) {
+            html = `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
+          }
+          return html;
+        })
+        .join("");
+    }
+
+    function renderBlocks(blocks) {
+      if (!blocks.length) return "";
+      return blocks
+        .map((b) => {
+          if (b.type === "image" && b.imageUrl) {
+            return `<img src="${escapeHtml(b.imageUrl)}" alt="" loading="lazy" />`;
+          }
+          const txt = renderRichText(b.richText);
+          if (!txt) return "";
+          if (b.type === "heading_1" || b.type === "heading_2" || b.type === "heading_3") {
+            return `<h3 style="margin:12px 0 6px;">${txt}</h3>`;
+          }
+          if (b.type === "bulleted_list_item" || b.type === "numbered_list_item") {
+            return `<div style="margin:3px 0;">&bull; ${txt}</div>`;
+          }
+          return `<p style="margin:6px 0;">${txt}</p>`;
+        })
+        .join("");
+    }
+
+    function dismissImportPrompt(noticeText) {
+      pendingSharedMap = null;
+      document.getElementById("importModal").classList.remove("open");
+      clearShareHash();
+      if (noticeText) setNotice(noticeText);
+    }
+
+    function closeModals() {
+      document.getElementById("itemModal").classList.remove("open");
+      document.getElementById("helpModal").classList.remove("open");
+      if (document.getElementById("importModal").classList.contains("open")) {
+        dismissImportPrompt("Kept your existing local marks.");
+      }
+    }
+
+    document.getElementById("prevImg").addEventListener("click", () => {
+      if (!activeImages.length) return;
+      activeImgIdx = (activeImgIdx - 1 + activeImages.length) % activeImages.length;
+      renderCarouselImage();
+    });
+
+    document.getElementById("nextImg").addEventListener("click", () => {
+      if (!activeImages.length) return;
+      activeImgIdx = (activeImgIdx + 1) % activeImages.length;
+      renderCarouselImage();
+    });
+
+    document.getElementById("closeItemModal").addEventListener("click", closeModals);
+    document.getElementById("closeHelpModal").addEventListener("click", closeModals);
+    document.getElementById("closeImportModal").addEventListener("click", () => {
+      dismissImportPrompt("Kept your existing local marks.");
+    });
+    document.getElementById("importCancelBtn").addEventListener("click", () => {
+      dismissImportPrompt("Kept your existing local marks.");
+    });
+    document.getElementById("importMergeBtn").addEventListener("click", () => {
+      if (!pendingSharedMap) return;
+      const incomingCount = Object.keys(pendingSharedMap).length;
+      statusMap = { ...statusMap, ...pendingSharedMap };
+      persistStatuses();
+      document.getElementById("showMarks").checked = true;
+      dismissImportPrompt(
+        "Merged " + incomingCount + " shared mark(s) with your local Collection Status."
+      );
+      renderGrid();
+    });
+    document.getElementById("importReplaceBtn").addEventListener("click", () => {
+      if (!pendingSharedMap) return;
+      const incomingCount = Object.keys(pendingSharedMap).length;
+      statusMap = { ...pendingSharedMap };
+      persistStatuses();
+      document.getElementById("showMarks").checked = true;
+      dismissImportPrompt(
+        "Replaced local marks with " + incomingCount + " shared mark(s)."
+      );
+      renderGrid();
+    });
+
+    document.getElementById("helpBtn").addEventListener("click", () => {
+      document.getElementById("helpModal").classList.add("open");
+    });
+
+    document.querySelectorAll(".backdrop").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target === el) closeModals();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderGrid);
+    document.getElementById("countryFilter").addEventListener("change", renderGrid);
+    document.getElementById("statusFilter").addEventListener("change", renderGrid);
+    document.getElementById("showMarks").addEventListener("change", renderGrid);
+    document.getElementById("shareStatusBtn").addEventListener("click", shareCollectionStatus);
+
+    async function init() {
+      applySharedStatusFromHash();
+      const statusMsg = document.getElementById("statusMsg");
+      try {
+        const res = await fetch("/api/items");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load catalog.");
+        allItems = data.items || [];
+        populateCountries(allItems);
+        renderGrid();
+      } catch (err) {
+        statusMsg.textContent = err.message;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
