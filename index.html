@@ -140,6 +140,37 @@
 
     .share-btn:hover { background: #dfe3f8; }
 
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      height: 36px;
+      padding: 0 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: #dfe3f8;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .result-count {
       margin-bottom: 16px;
       font-size: 0.92rem;
@@ -426,71 +457,6 @@
       border-radius: 8px;
       margin: 8px 0;
     }
-
-    .linked-gallery {
-      margin: 16px 0;
-    }
-
-    .linked-gallery-title {
-      margin: 0 0 10px;
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .linked-gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 620px) {
-      .linked-gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .linked-gallery-card {
-      background: none;
-      border: none;
-      padding: 0;
-      text-align: center;
-      cursor: pointer;
-      color: inherit;
-      font: inherit;
-    }
-
-    .linked-gallery-thumb {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border: 2px solid var(--border);
-      background: #fff;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .linked-gallery-card:hover .linked-gallery-thumb {
-      border-color: #3f47a8;
-    }
-
-    .linked-gallery-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      margin: 0;
-      border-radius: 0;
-      display: block;
-    }
-
-    .linked-gallery-name {
-      margin-top: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      word-break: break-word;
-    }
   </style>
 </head>
 <body>
@@ -511,36 +477,45 @@
           type="search"
           placeholder="Search (comma for AND, e.g. 2025, Exhibition)..."
         />
-        <select id="sortFilter" class="filter-select" aria-label="Sort">
-          <option value="new-old">New&#8594;Old</option>
-          <option value="old-new">Old&#8594;New</option>
+
+        <select id="sortFilter" class="filter-select" aria-label="Sort by">
+          <option value="new-old" selected>New→Old</option>
+          <option value="old-new">Old→New</option>
           <option value="last-added">Last added</option>
           <option value="last-updated">Last updated</option>
         </select>
+
         <select id="statusFilter" class="filter-select" aria-label="Collection Status">
           <option value="">Collection Status</option>
           <option value="Owned">Owned</option>
           <option value="Wishlist">Wishlist</option>
         </select>
+
         <label class="marks-toggle">
-          <span>Show marks</span>
           <input id="showMarks" type="checkbox" />
+          <span>Show marks</span>
         </label>
+
         <button id="shareBtn" class="share-btn" type="button">Share status</button>
       </div>
     </header>
 
     <main class="panel">
+      <div class="tabs-bar" role="tablist" aria-label="Catalog Category">
+        <button id="tabMdBtn" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="MD">MD</button>
+        <button id="tabBatchBtn" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="Batch">Batch</button>
+      </div>
       <div id="resultCount" class="result-count" hidden></div>
       <div id="grid" class="grid"></div>
       <div id="statusMsg" class="status-msg">Loading items...</div>
     </main>
   </div>
 
-  <!-- Item Detail Pop-up (Page 3) -->
+  <!-- Item Detail Modal -->
   <div id="itemModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <button id="closeItemModal" class="close-btn" type="button" aria-label="Close">&times;</button>
+
       <div class="detail-layout">
         <div class="carousel-wrap">
           <button id="prevImg" class="carousel-btn prev hidden" type="button" aria-label="Previous image">&lt;</button>
@@ -551,44 +526,44 @@
         <div>
           <div class="detail-title-row">
             <h2 id="modalTitle" class="detail-title"></h2>
-            <a id="modalExtLink" class="ext-link" target="_blank" rel="noopener noreferrer" title="Open link" hidden>&#8599;</a>
+            <a id="modalExtLink" class="ext-link" href="#" target="_blank" rel="noopener noreferrer" title="Open Link" hidden>&#8599;</a>
           </div>
-          <div id="modalAltName" class="alt-name" hidden></div>
-          <div id="modalCollections" class="pill-row" hidden></div>
-          <div id="modalDateRow" class="meta-line" hidden>
-            <strong>Release Date:</strong>
-            <span id="modalDateText"></span>
-          </div>
-          <div id="modalCountryRow" class="meta-line" hidden>
+          <div id="modalAltName" class="alt-name"></div>
+          <div id="modalCollections" class="pill-row"></div>
+          <div id="modalDateRow" class="meta-line"><strong>Release Date:</strong> <span id="modalDateText"></span></div>
+          <div id="modalCountryRow" class="meta-line">
             <strong>Release Country:</strong>
             <button id="modalCountryBtn" class="meta-link" type="button"></button>
           </div>
-          <div style="margin-top: 12px;">
-            <select id="modalStatusSelect" class="filter-select" aria-label="Collection Status">
+
+          <div style="margin-top: 14px;">
+            <select id="modalStatusSelect" class="filter-select" aria-label="Set Collection Status">
               <option value="">Collection Status</option>
               <option value="Owned">Owned</option>
               <option value="Wishlist">Wishlist</option>
             </select>
           </div>
-          <div id="modalPageContent" class="page-content"></div>
         </div>
       </div>
+
+      <div id="modalPageContent" class="page-content"></div>
     </div>
   </div>
 
-  <!-- Guideline Pop-up (Page 4) -->
+  <!-- Guideline Modal -->
   <div id="helpModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <button id="closeHelpModal" class="close-btn" type="button" aria-label="Close">&times;</button>
-      <h2 style="margin-top: 0; font-size: 1.9rem;">&lt;Debut or Die!&gt; MD List — Guideline</h2>
-      <p style="line-height: 1.6;">
-        Use the searchbar to filter by MD Name, Alt Name, Collection, Characters, Type, Date, or Country,
-        then press <strong>Enter</strong> to apply your search and view how many items match.
+      <h2 style="margin-top: 0;">&lt;Debut or Die!&gt; MD List — Guideline</h2>
+      <p>
+        Switch between the <strong>MD</strong> and <strong>Batch</strong> tabs to browse individual merchandise
+        or batch entries. Each tab displays the number of matching items in parentheses.
+        Use the searchbar to filter by MD Name, Alt Name, Collection, Characters, Type, Date,
+        or Country, then press <strong>Enter</strong> to apply your search and view how many items match.
         Separate multiple keywords with commas for an AND search (for example,
         <code>2025, Exhibition</code> finds items matching both terms). Use the sort dropdown to switch
-        between <strong>New&#8594;Old</strong>, <strong>Old&#8594;New</strong>,
-        <strong>Last added</strong>, and <strong>Last updated</strong>.
-        Click any item card to view extra images, links, linked gallery items, and page notes, and set
+        between <strong>New→Old</strong>, <strong>Old→New</strong>, <strong>Last added</strong>, and <strong>Last updated</strong>.
+        Click any item card to view extra images, links, and page notes, and set
         its Collection Status (saved locally in your browser). Check <strong>Show marks</strong> to
         display a green check for Owned items and a red heart for Wishlist items, or click
         <strong>Share status</strong> to copy a link containing your saved marks.
@@ -596,12 +571,12 @@
     </div>
   </div>
 
-  <!-- Shared Status Import Prompt -->
+  <!-- Shared Status Import Modal -->
   <div id="importModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-compact">
       <button id="closeImportModal" class="close-btn" type="button" aria-label="Close">&times;</button>
-      <h2 style="margin-top: 0; font-size: 1.45rem;">Import shared Collection Status</h2>
-      <p id="importSummary" style="line-height: 1.6; margin-bottom: 0;"></p>
+      <h2 style="margin-top: 0;">Import shared Collection Status</h2>
+      <p id="importSummary"></p>
       <div class="modal-actions">
         <button id="importMergeBtn" class="btn-primary" type="button">Merge</button>
         <button id="importReplaceBtn" class="share-btn" type="button">Replace</button>
@@ -619,7 +594,7 @@
     ];
 
     let allItems = [];
-    let linkedItemLookup = new Map();
+    let activeTab = "MD";
     let statusMap = loadStatuses();
     let pendingSharedMap = null;
     let activeItem = null;
@@ -769,7 +744,44 @@
       return copy;
     }
 
-    function getFilteredItems() {
+    function setActiveTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isSelected = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", isSelected);
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+      });
+      renderGrid();
+    }
+
+    function matchesSearchAndStatus(item, terms, status) {
+      const itemStatus = statusMap[item.id] || "";
+      if (status && itemStatus !== status) return false;
+
+      if (!terms.length) return true;
+      const searchable = [
+        item.mdName,
+        item.altName,
+        ...item.collection,
+        ...item.characters,
+        ...item.type,
+        item.date,
+        item.country,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return terms.every((term) => searchable.includes(term));
+    }
+
+    function updateTabLabels(mdCount, batchCount) {
+      const mdBtn = document.getElementById("tabMdBtn");
+      const batchBtn = document.getElementById("tabBatchBtn");
+      mdBtn.textContent = allItems.length ? `MD (${mdCount})` : "MD";
+      batchBtn.textContent = allItems.length ? `Batch (${batchCount})` : "Batch";
+    }
+
+    function getFilteredData() {
       const terms = appliedQuery
         .split(",")
         .map((t) => t.trim().toLowerCase())
@@ -777,27 +789,26 @@
       const status = document.getElementById("statusFilter").value;
       const sortMode = document.getElementById("sortFilter").value;
 
-      const filtered = allItems.filter((item) => {
-        const itemStatus = statusMap[item.id] || "";
-        if (status && itemStatus !== status) return false;
+      let mdCount = 0;
+      let batchCount = 0;
+      const activeList = [];
 
-        if (!terms.length) return true;
-        const searchable = [
-          item.mdName,
-          item.altName,
-          ...item.collection,
-          ...item.characters,
-          ...item.type,
-          item.date,
-          item.country,
-        ]
-          .join(" ")
-          .toLowerCase();
+      for (const item of allItems) {
+        if (!matchesSearchAndStatus(item, terms, status)) continue;
+        const tab = item.tab || "MD";
+        if (tab === "Batch") batchCount++;
+        else mdCount++;
 
-        return terms.every((term) => searchable.includes(term));
-      });
+        if (tab === activeTab) {
+          activeList.push(item);
+        }
+      }
 
-      return sortItems(filtered, sortMode);
+      return {
+        items: sortItems(activeList, sortMode),
+        mdCount,
+        batchCount,
+      };
     }
 
     function renderGrid() {
@@ -805,11 +816,13 @@
       const statusMsg = document.getElementById("statusMsg");
       const countEl = document.getElementById("resultCount");
       const showMarks = document.getElementById("showMarks").checked;
-      const filtered = getFilteredItems();
+      const { items: filtered, mdCount, batchCount } = getFilteredData();
+
+      updateTabLabels(mdCount, batchCount);
 
       if (showResultCount) {
         countEl.hidden = false;
-        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"} found`;
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"} found in ${activeTab}`;
       } else {
         countEl.hidden = true;
       }
@@ -979,17 +992,6 @@
         if (!res.ok) throw new Error(data.error || "Failed to load content.");
         if (activeItem?.id !== item.id) return;
         contentEl.innerHTML = renderBlocks(data.blocks || []);
-        contentEl.querySelectorAll(".linked-gallery-card").forEach((cardBtn) => {
-          cardBtn.addEventListener("click", () => {
-            const targetId = cardBtn.dataset.id;
-            const target =
-              allItems.find((i) => i.id === targetId) || linkedItemLookup.get(targetId);
-            if (target) {
-              document.querySelector("#itemModal .modal").scrollTop = 0;
-              openItemModal(target);
-            }
-          });
-        });
       } catch (err) {
         contentEl.textContent = err.message;
       }
@@ -1014,33 +1016,6 @@
       if (!blocks.length) return "";
       return blocks
         .map((b) => {
-          if (b.type === "linked_gallery") {
-            const items = Array.isArray(b.items) ? b.items : [];
-            if (!items.length) return "";
-            items.forEach((it) => {
-              if (it && it.id) linkedItemLookup.set(it.id, it);
-            });
-            const cardsHtml = items
-              .map((it) => {
-                const name = it.mdName || "Unnamed";
-                const thumb = it.img1
-                  ? `<img src="${escapeHtml(it.img1)}" alt="${escapeHtml(name)}" loading="lazy" />`
-                  : `<span class="img-missing">Image Unavailable</span>`;
-                return `
-                  <button class="linked-gallery-card" type="button" data-id="${escapeHtml(it.id)}">
-                    <div class="linked-gallery-thumb">${thumb}</div>
-                    <div class="linked-gallery-name">${escapeHtml(name)}</div>
-                  </button>
-                `;
-              })
-              .join("");
-            return `
-              <section class="linked-gallery">
-                <h3 class="linked-gallery-title">${escapeHtml(b.title || "Linked Database")}</h3>
-                <div class="linked-gallery-grid">${cardsHtml}</div>
-              </section>
-            `;
-          }
           if (b.type === "image" && b.imageUrl) {
             return `<img src="${escapeHtml(b.imageUrl)}" alt="" loading="lazy" />`;
           }
@@ -1088,6 +1063,9 @@
         window.prompt("Copy this link to share your Collection Status:", shareUrl);
       }
     }
+
+    document.getElementById("tabMdBtn").addEventListener("click", () => setActiveTab("MD"));
+    document.getElementById("tabBatchBtn").addEventListener("click", () => setActiveTab("Batch"));
 
     document.getElementById("prevImg").addEventListener("click", () => {
       if (!activeImages.length) return;
