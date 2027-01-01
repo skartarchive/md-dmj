@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-name" content="md-dmj" />
   <title>&lt;Debut or Die!&gt; MD List</title>
-  <meta name="application-name" content="<Debut or Die!> MD List" />
-  <meta property="og:title" content="<Debut or Die!> MD List" />
   <style>
     :root {
       --bg: #f3f4fc;
@@ -135,39 +134,17 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .share-btn:hover { background: #dce0f7; }
+    .share-btn:hover { background: #dfe3f8; }
 
-    .share-btn.primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .share-btn.primary:hover { background: #4f57b0; }
-
-    .share-btn.ghost {
-      background: #fff;
+    .result-count {
+      margin-bottom: 16px;
+      font-size: 0.92rem;
       color: var(--muted);
-      border-color: var(--border-soft);
-    }
-
-    .share-btn.ghost:hover { background: #f5f6fc; }
-
-    .import-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 20px;
-    }
-
-    .share-notice {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--accent);
-      min-height: 1.1em;
+      font-weight: 600;
     }
 
     .grid {
@@ -249,6 +226,7 @@
       font-size: 0.95rem;
     }
 
+    /* Modals */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -274,9 +252,30 @@
       padding: 32px 36px;
     }
 
-    .modal.compact {
-      max-width: 520px;
+    .modal-compact {
+      max-width: 480px;
     }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      height: 40px;
+      padding: 0 18px;
+      border: 1.5px solid var(--accent);
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #4f57b0; }
 
     .close-btn {
       position: absolute;
@@ -307,15 +306,7 @@
       aspect-ratio: 1 / 1;
       border: 2.5px solid var(--border);
       background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 6px;
-    }
-
-    #modalImageSlot {
-      width: 100%;
-      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -435,6 +426,71 @@
       border-radius: 8px;
       margin: 8px 0;
     }
+
+    .linked-gallery {
+      margin: 16px 0;
+    }
+
+    .linked-gallery-title {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .linked-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .linked-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .linked-gallery-card {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: center;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+
+    .linked-gallery-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border);
+      background: #fff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .linked-gallery-card:hover .linked-gallery-thumb {
+      border-color: #3f47a8;
+    }
+
+    .linked-gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      margin: 0;
+      border-radius: 0;
+      display: block;
+    }
+
+    .linked-gallery-name {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
@@ -453,10 +509,13 @@
           id="searchInput"
           class="search-input"
           type="search"
-          placeholder="Search (comma = AND, e.g. 2025, Exhibition)..."
+          placeholder="Search (comma for AND, e.g. 2025, Exhibition)..."
         />
-        <select id="countryFilter" class="filter-select" aria-label="Country">
-          <option value="">Country</option>
+        <select id="sortFilter" class="filter-select" aria-label="Sort">
+          <option value="new-old">New&#8594;Old</option>
+          <option value="old-new">Old&#8594;New</option>
+          <option value="last-added">Last added</option>
+          <option value="last-updated">Last updated</option>
         </select>
         <select id="statusFilter" class="filter-select" aria-label="Collection Status">
           <option value="">Collection Status</option>
@@ -467,18 +526,18 @@
           <span>Show marks</span>
           <input id="showMarks" type="checkbox" />
         </label>
-        <button id="shareStatusBtn" class="share-btn" type="button">Share status</button>
+        <button id="shareBtn" class="share-btn" type="button">Share status</button>
       </div>
-      <div id="shareNotice" class="share-notice" aria-live="polite"></div>
     </header>
 
     <main class="panel">
+      <div id="resultCount" class="result-count" hidden></div>
       <div id="grid" class="grid"></div>
       <div id="statusMsg" class="status-msg">Loading items...</div>
     </main>
   </div>
 
-  <!-- Item Detail Pop-up -->
+  <!-- Item Detail Pop-up (Page 3) -->
   <div id="itemModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <button id="closeItemModal" class="close-btn" type="button" aria-label="Close">&times;</button>
@@ -492,85 +551,82 @@
         <div>
           <div class="detail-title-row">
             <h2 id="modalTitle" class="detail-title"></h2>
-            <a id="modalExtLink" class="ext-link" href="#" target="_blank" rel="noopener noreferrer" title="Open link" hidden>&#8599;</a>
+            <a id="modalExtLink" class="ext-link" target="_blank" rel="noopener noreferrer" title="Open link" hidden>&#8599;</a>
           </div>
           <div id="modalAltName" class="alt-name" hidden></div>
-
           <div id="modalCollections" class="pill-row" hidden></div>
-
           <div id="modalDateRow" class="meta-line" hidden>
             <strong>Release Date:</strong>
-            <span id="modalDateValue"></span>
+            <span id="modalDateText"></span>
           </div>
           <div id="modalCountryRow" class="meta-line" hidden>
             <strong>Release Country:</strong>
             <button id="modalCountryBtn" class="meta-link" type="button"></button>
           </div>
-
-          <div style="margin-top: 14px;">
+          <div style="margin-top: 12px;">
             <select id="modalStatusSelect" class="filter-select" aria-label="Collection Status">
               <option value="">Collection Status</option>
               <option value="Owned">Owned</option>
               <option value="Wishlist">Wishlist</option>
             </select>
           </div>
+          <div id="modalPageContent" class="page-content"></div>
         </div>
       </div>
-
-      <div id="modalPageContent" class="page-content"></div>
     </div>
   </div>
 
-  <!-- Guideline Pop-up -->
+  <!-- Guideline Pop-up (Page 4) -->
   <div id="helpModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal">
       <button id="closeHelpModal" class="close-btn" type="button" aria-label="Close">&times;</button>
-      <h2 style="margin-top:0;">&lt;Debut or Die!&gt; MD List — Guideline</h2>
-      <p>
-        Separate multiple keywords with commas to match items that contain <strong>all</strong> of them
-        (for example, <code>2025, Exhibition</code>). Search covers MD Name, Alt Name, Collection,
-        Characters, Type, Date, and Country.
-      </p>
-      <p>
-        Click any item card to view extra images, links, and page notes, and set its Collection Status
-        (saved locally in your browser). Check <strong>Show marks</strong> to show a green check for
-        Owned items and a red heart for Wishlist items.
-      </p>
-      <p>
-        Click <strong>Share status</strong> to copy a shareable link containing your Owned and Wishlist
-        marks. Opening that link on a device with existing marks prompts you to either
-        <strong>Merge</strong> or <strong>Replace</strong> them.
+      <h2 style="margin-top: 0; font-size: 1.9rem;">&lt;Debut or Die!&gt; MD List — Guideline</h2>
+      <p style="line-height: 1.6;">
+        Use the searchbar to filter by MD Name, Alt Name, Collection, Characters, Type, Date, or Country,
+        then press <strong>Enter</strong> to apply your search and view how many items match.
+        Separate multiple keywords with commas for an AND search (for example,
+        <code>2025, Exhibition</code> finds items matching both terms). Use the sort dropdown to switch
+        between <strong>New&#8594;Old</strong>, <strong>Old&#8594;New</strong>,
+        <strong>Last added</strong>, and <strong>Last updated</strong>.
+        Click any item card to view extra images, links, linked gallery items, and page notes, and set
+        its Collection Status (saved locally in your browser). Check <strong>Show marks</strong> to
+        display a green check for Owned items and a red heart for Wishlist items, or click
+        <strong>Share status</strong> to copy a link containing your saved marks.
       </p>
     </div>
   </div>
 
-  <!-- Shared Status Import Prompt (Merge vs. Replace) -->
+  <!-- Shared Status Import Prompt -->
   <div id="importModal" class="backdrop" role="dialog" aria-modal="true">
-    <div class="modal compact">
+    <div class="modal modal-compact">
       <button id="closeImportModal" class="close-btn" type="button" aria-label="Close">&times;</button>
-      <h2 style="margin-top:0;">Import shared Collection Status</h2>
-      <p id="importSummary" style="line-height:1.55; margin-bottom:0;"></p>
-      <div class="import-actions">
-        <button id="importMergeBtn" class="share-btn primary" type="button">Merge</button>
+      <h2 style="margin-top: 0; font-size: 1.45rem;">Import shared Collection Status</h2>
+      <p id="importSummary" style="line-height: 1.6; margin-bottom: 0;"></p>
+      <div class="modal-actions">
+        <button id="importMergeBtn" class="btn-primary" type="button">Merge</button>
         <button id="importReplaceBtn" class="share-btn" type="button">Replace</button>
-        <button id="importCancelBtn" class="share-btn ghost" type="button">Cancel</button>
+        <button id="importCancelBtn" class="share-btn" type="button">Cancel</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "md_dmj_collection_status_v1";
-    const SHARE_PARAM = "md_dmj_status";
-    const MONTH_NAMES = [
+    const SHARE_HASH_PREFIX = "#md_dmj_status=";
+    const MONTHS = [
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December",
     ];
+
     let allItems = [];
+    let linkedItemLookup = new Map();
     let statusMap = loadStatuses();
     let pendingSharedMap = null;
     let activeItem = null;
     let activeImages = [];
     let activeImgIdx = 0;
+    let appliedQuery = "";
+    let showResultCount = false;
 
     function loadStatuses() {
       try {
@@ -580,7 +636,7 @@
       }
     }
 
-    function persistStatuses() {
+    function persistStatusMap() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(statusMap));
       } catch {}
@@ -589,134 +645,82 @@
     function saveStatus(id, val) {
       if (val) statusMap[id] = val;
       else delete statusMap[id];
-      persistStatuses();
+      persistStatusMap();
     }
 
-    function encodeStatusPayload(map) {
+    function encodeStatusMap(map) {
       const compact = {};
-      for (const [id, st] of Object.entries(map || {})) {
-        if (st === "Owned") compact[id] = "O";
-        else if (st === "Wishlist") compact[id] = "W";
+      for (const [id, val] of Object.entries(map)) {
+        if (val === "Owned") compact[id] = "O";
+        else if (val === "Wishlist") compact[id] = "W";
       }
-      const bytes = new TextEncoder().encode(JSON.stringify(compact));
+      const json = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(json);
       let bin = "";
-      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      bytes.forEach((b) => {
+        bin += String.fromCharCode(b);
+      });
       return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
-    function decodeStatusPayload(encoded) {
-      const pad = "=".repeat((4 - (encoded.length % 4)) % 4);
-      const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/") + pad;
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      const restored = {};
-      for (const [id, code] of Object.entries(parsed || {})) {
-        if (code === "O") restored[id] = "Owned";
-        else if (code === "W") restored[id] = "Wishlist";
+    function decodeStatusMap(encoded) {
+      const norm = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+      const bin = atob(norm + pad);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const compact = JSON.parse(new TextDecoder().decode(bytes));
+      const expanded = {};
+      if (compact && typeof compact === "object") {
+        for (const [id, code] of Object.entries(compact)) {
+          if (code === "O" || code === "Owned") expanded[id] = "Owned";
+          else if (code === "W" || code === "Wishlist") expanded[id] = "Wishlist";
+        }
       }
-      return restored;
+      return expanded;
     }
 
     function clearShareHash() {
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
+      try {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch {}
     }
 
-    function applySharedStatusFromHash() {
-      const hash = window.location.hash.replace(/^#/, "");
-      if (!hash) return;
-      const params = new URLSearchParams(hash);
-      const raw = params.get(SHARE_PARAM);
-      if (!raw) return;
+    function finalizeStatusImport(nextMap) {
+      statusMap = nextMap;
+      persistStatusMap();
+      pendingSharedMap = null;
+      document.getElementById("importModal").classList.remove("open");
+      document.getElementById("showMarks").checked = true;
+      clearShareHash();
+      renderGrid();
+    }
+
+    function checkSharedStatusFromUrl() {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith(SHARE_HASH_PREFIX)) return;
       try {
-        const imported = decodeStatusPayload(raw);
-        const incomingCount = Object.keys(imported).length;
-        if (!incomingCount) {
+        const raw = hash.slice(SHARE_HASH_PREFIX.length);
+        const imported = decodeStatusMap(raw);
+        const importedCount = Object.keys(imported).length;
+        if (importedCount === 0) {
           clearShareHash();
           return;
         }
-
-        const existingCount = Object.keys(statusMap).filter(
-          (k) => statusMap[k] === "Owned" || statusMap[k] === "Wishlist"
-        ).length;
-
-        if (existingCount === 0) {
+        const localCount = Object.keys(statusMap).length;
+        if (localCount === 0) {
           statusMap = imported;
-          persistStatuses();
+          persistStatusMap();
           document.getElementById("showMarks").checked = true;
           clearShareHash();
-          setNotice("Loaded " + incomingCount + " shared Collection Status mark(s) into this device.");
           return;
         }
-
         pendingSharedMap = imported;
         document.getElementById("importSummary").textContent =
-          "This link contains " +
-          incomingCount +
-          " shared mark(s), and this device already has " +
-          existingCount +
-          " saved mark(s). Choose Merge to keep your current marks and add/update the shared ones, or Replace to overwrite your local marks.";
+          `This link contains ${importedCount} marked item(s), and this device already has ${localCount} marked item(s). Choose Merge to combine them or Replace to overwrite your local marks.`;
         document.getElementById("importModal").classList.add("open");
       } catch {
         clearShareHash();
-        setNotice("Could not read shared Collection Status link.");
       }
-    }
-
-    let noticeTimer = null;
-    function setNotice(msg) {
-      const el = document.getElementById("shareNotice");
-      el.textContent = msg;
-      clearTimeout(noticeTimer);
-      if (msg) {
-        noticeTimer = setTimeout(() => { el.textContent = ""; }, 5000);
-      }
-    }
-
-    async function shareCollectionStatus() {
-      const entries = Object.entries(statusMap).filter(
-        ([, v]) => v === "Owned" || v === "Wishlist"
-      );
-      if (!entries.length) {
-        setNotice("No Owned or Wishlist marks to share yet.");
-        return;
-      }
-
-      const encoded = encodeStatusPayload(statusMap);
-      const shareUrl =
-        window.location.origin +
-        window.location.pathname +
-        "#" +
-        SHARE_PARAM +
-        "=" +
-        encoded;
-
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "<Debut or Die!> MD List",
-            text: "My Collection Status (" + entries.length + " items)",
-            url: shareUrl,
-          });
-          setNotice("Shared " + entries.length + " Collection Status mark(s).");
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          setNotice("Copied shareable status link (" + entries.length + " items).");
-          return;
-        } catch {}
-      }
-
-      window.prompt("Copy this link to share your Collection Status:", shareUrl);
     }
 
     function escapeHtml(str) {
@@ -727,53 +731,53 @@
         .replace(/"/g, "&quot;");
     }
 
-    function parseDateParts(rawDate) {
-      const datePart = String(rawDate || "").trim().slice(0, 10);
-      const fullMatch = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (fullMatch) {
-        const year = fullMatch[1];
-        const monthIdx = Number(fullMatch[2]) - 1;
-        const day = Number(fullMatch[3]);
-        const monthName = MONTH_NAMES[monthIdx];
-        if (monthName) {
-          return { prefix: monthName + " " + day + ", ", year };
-        }
-      }
-      const ymMatch = datePart.match(/^(\d{4})-(\d{2})$/);
-      if (ymMatch) {
-        const year = ymMatch[1];
-        const monthIdx = Number(ymMatch[2]) - 1;
-        const monthName = MONTH_NAMES[monthIdx];
-        if (monthName) {
-          return { prefix: monthName + " ", year };
-        }
-      }
-      const yMatch = datePart.match(/^(\d{4})$/);
-      if (yMatch) {
-        return { prefix: "", year: yMatch[1] };
-      }
-      return { prefix: datePart, year: "" };
+    function compareDateAsc(a, b) {
+      if (!a && !b) return 0;
+      if (!a) return -1;
+      if (!b) return 1;
+      return a.localeCompare(b);
     }
 
-    function populateCountries(items) {
-      const select = document.getElementById("countryFilter");
-      const countries = [...new Set(items.map((i) => i.country).filter(Boolean))].sort();
-      select.innerHTML =
-        '<option value="">Country</option>' +
-        countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    function compareCodeAsc(a, b) {
+      if (!a && !b) return 0;
+      if (!a) return 1;
+      if (!b) return -1;
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+    }
+
+    function sortItems(items, mode) {
+      const copy = [...items];
+      copy.sort((a, b) => {
+        if (mode === "new-old") {
+          const dateDiff = compareDateAsc(b.date, a.date);
+          if (dateDiff !== 0) return dateDiff;
+          return compareCodeAsc(a.code, b.code);
+        }
+        if (mode === "old-new") {
+          const dateDiff = compareDateAsc(a.date, b.date);
+          if (dateDiff !== 0) return dateDiff;
+          return compareCodeAsc(b.code, a.code);
+        }
+        if (mode === "last-added") {
+          return (b.createdTime || "").localeCompare(a.createdTime || "");
+        }
+        if (mode === "last-updated") {
+          return (b.lastEditedTime || "").localeCompare(a.lastEditedTime || "");
+        }
+        return 0;
+      });
+      return copy;
     }
 
     function getFilteredItems() {
-      const rawQuery = document.getElementById("searchInput").value;
-      const terms = rawQuery
+      const terms = appliedQuery
         .split(",")
         .map((t) => t.trim().toLowerCase())
         .filter(Boolean);
-      const country = document.getElementById("countryFilter").value;
       const status = document.getElementById("statusFilter").value;
+      const sortMode = document.getElementById("sortFilter").value;
 
-      return allItems.filter((item) => {
-        if (country && item.country !== country) return false;
+      const filtered = allItems.filter((item) => {
         const itemStatus = statusMap[item.id] || "";
         if (status && itemStatus !== status) return false;
 
@@ -783,7 +787,7 @@
           item.altName,
           ...item.collection,
           ...item.characters,
-          ...item.types,
+          ...item.type,
           item.date,
           item.country,
         ]
@@ -792,13 +796,23 @@
 
         return terms.every((term) => searchable.includes(term));
       });
+
+      return sortItems(filtered, sortMode);
     }
 
     function renderGrid() {
       const grid = document.getElementById("grid");
       const statusMsg = document.getElementById("statusMsg");
+      const countEl = document.getElementById("resultCount");
       const showMarks = document.getElementById("showMarks").checked;
       const filtered = getFilteredItems();
+
+      if (showResultCount) {
+        countEl.hidden = false;
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"} found`;
+      } else {
+        countEl.hidden = true;
+      }
 
       if (!filtered.length) {
         grid.innerHTML = "";
@@ -863,14 +877,35 @@
 
     function triggerSearch(text) {
       document.getElementById("searchInput").value = text;
+      appliedQuery = text.trim();
+      showResultCount = true;
       closeModals();
       renderGrid();
     }
 
-    function triggerCountryFilter(country) {
-      document.getElementById("countryFilter").value = country;
-      closeModals();
-      renderGrid();
+    function renderFormattedDate(container, dateStr) {
+      container.innerHTML = "";
+      const match = String(dateStr || "").match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/);
+      if (!match) {
+        container.textContent = dateStr;
+        return;
+      }
+
+      const year = match[1];
+      const monthIdx = match[2] ? parseInt(match[2], 10) - 1 : -1;
+      const dayNum = match[3] ? parseInt(match[3], 10) : null;
+
+      if (monthIdx >= 0 && monthIdx < 12) {
+        const prefix = dayNum ? `${MONTHS[monthIdx]} ${dayNum}, ` : `${MONTHS[monthIdx]} `;
+        container.appendChild(document.createTextNode(prefix));
+      }
+
+      const yearBtn = document.createElement("button");
+      yearBtn.type = "button";
+      yearBtn.className = "meta-link";
+      yearBtn.textContent = year;
+      yearBtn.onclick = () => triggerSearch(year);
+      container.appendChild(yearBtn);
     }
 
     async function openItemModal(item) {
@@ -896,7 +931,7 @@
       altEl.hidden = !item.altName;
 
       const colEl = document.getElementById("modalCollections");
-      if (item.collection.length) {
+      if (Array.isArray(item.collection) && item.collection.length) {
         colEl.hidden = false;
         colEl.innerHTML = item.collection
           .map((c) => `<button class="pill" type="button">${escapeHtml(c)}</button>`)
@@ -909,19 +944,11 @@
       }
 
       const dateRow = document.getElementById("modalDateRow");
-      const dateValue = document.getElementById("modalDateValue");
+      const dateText = document.getElementById("modalDateText");
       if (item.date) {
-        const { prefix, year } = parseDateParts(item.date);
-        dateValue.innerHTML = year
-          ? `${escapeHtml(prefix)}<button type="button" class="meta-link" id="modalYearLink">${escapeHtml(year)}</button>`
-          : escapeHtml(prefix);
-        const yearLink = document.getElementById("modalYearLink");
-        if (yearLink) {
-          yearLink.addEventListener("click", () => triggerSearch(year));
-        }
+        renderFormattedDate(dateText, item.date);
         dateRow.hidden = false;
       } else {
-        dateValue.textContent = "";
         dateRow.hidden = true;
       }
 
@@ -929,7 +956,7 @@
       const countryBtn = document.getElementById("modalCountryBtn");
       if (item.country) {
         countryBtn.textContent = item.country;
-        countryBtn.onclick = () => triggerCountryFilter(item.country);
+        countryBtn.onclick = () => triggerSearch(item.country);
         countryRow.hidden = false;
       } else {
         countryRow.hidden = true;
@@ -950,7 +977,19 @@
         const res = await fetch(`/api/item/${encodeURIComponent(item.id)}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to load content.");
+        if (activeItem?.id !== item.id) return;
         contentEl.innerHTML = renderBlocks(data.blocks || []);
+        contentEl.querySelectorAll(".linked-gallery-card").forEach((cardBtn) => {
+          cardBtn.addEventListener("click", () => {
+            const targetId = cardBtn.dataset.id;
+            const target =
+              allItems.find((i) => i.id === targetId) || linkedItemLookup.get(targetId);
+            if (target) {
+              document.querySelector("#itemModal .modal").scrollTop = 0;
+              openItemModal(target);
+            }
+          });
+        });
       } catch (err) {
         contentEl.textContent = err.message;
       }
@@ -975,6 +1014,33 @@
       if (!blocks.length) return "";
       return blocks
         .map((b) => {
+          if (b.type === "linked_gallery") {
+            const items = Array.isArray(b.items) ? b.items : [];
+            if (!items.length) return "";
+            items.forEach((it) => {
+              if (it && it.id) linkedItemLookup.set(it.id, it);
+            });
+            const cardsHtml = items
+              .map((it) => {
+                const name = it.mdName || "Unnamed";
+                const thumb = it.img1
+                  ? `<img src="${escapeHtml(it.img1)}" alt="${escapeHtml(name)}" loading="lazy" />`
+                  : `<span class="img-missing">Image Unavailable</span>`;
+                return `
+                  <button class="linked-gallery-card" type="button" data-id="${escapeHtml(it.id)}">
+                    <div class="linked-gallery-thumb">${thumb}</div>
+                    <div class="linked-gallery-name">${escapeHtml(name)}</div>
+                  </button>
+                `;
+              })
+              .join("");
+            return `
+              <section class="linked-gallery">
+                <h3 class="linked-gallery-title">${escapeHtml(b.title || "Linked Database")}</h3>
+                <div class="linked-gallery-grid">${cardsHtml}</div>
+              </section>
+            `;
+          }
           if (b.type === "image" && b.imageUrl) {
             return `<img src="${escapeHtml(b.imageUrl)}" alt="" loading="lazy" />`;
           }
@@ -991,18 +1057,35 @@
         .join("");
     }
 
-    function dismissImportPrompt(noticeText) {
-      pendingSharedMap = null;
-      document.getElementById("importModal").classList.remove("open");
-      clearShareHash();
-      if (noticeText) setNotice(noticeText);
-    }
-
     function closeModals() {
       document.getElementById("itemModal").classList.remove("open");
       document.getElementById("helpModal").classList.remove("open");
-      if (document.getElementById("importModal").classList.contains("open")) {
-        dismissImportPrompt("Kept your existing local marks.");
+    }
+
+    async function shareCollectionStatus() {
+      const btn = document.getElementById("shareBtn");
+      const encoded = encodeStatusMap(statusMap);
+      const shareUrl = `${window.location.origin}${window.location.pathname}${SHARE_HASH_PREFIX}${encoded}`;
+      const orig = btn.textContent;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "<Debut or Die!> MD List — Collection Status",
+            url: shareUrl,
+          });
+          return;
+        } catch {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        btn.textContent = "Link copied!";
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1800);
+      } catch {
+        window.prompt("Copy this link to share your Collection Status:", shareUrl);
       }
     }
 
@@ -1020,60 +1103,68 @@
 
     document.getElementById("closeItemModal").addEventListener("click", closeModals);
     document.getElementById("closeHelpModal").addEventListener("click", closeModals);
-    document.getElementById("closeImportModal").addEventListener("click", () => {
-      dismissImportPrompt("Kept your existing local marks.");
-    });
-    document.getElementById("importCancelBtn").addEventListener("click", () => {
-      dismissImportPrompt("Kept your existing local marks.");
-    });
-    document.getElementById("importMergeBtn").addEventListener("click", () => {
-      if (!pendingSharedMap) return;
-      const incomingCount = Object.keys(pendingSharedMap).length;
-      statusMap = { ...statusMap, ...pendingSharedMap };
-      persistStatuses();
-      document.getElementById("showMarks").checked = true;
-      dismissImportPrompt(
-        "Merged " + incomingCount + " shared mark(s) with your local Collection Status."
-      );
-      renderGrid();
-    });
-    document.getElementById("importReplaceBtn").addEventListener("click", () => {
-      if (!pendingSharedMap) return;
-      const incomingCount = Object.keys(pendingSharedMap).length;
-      statusMap = { ...pendingSharedMap };
-      persistStatuses();
-      document.getElementById("showMarks").checked = true;
-      dismissImportPrompt(
-        "Replaced local marks with " + incomingCount + " shared mark(s)."
-      );
-      renderGrid();
-    });
-
     document.getElementById("helpBtn").addEventListener("click", () => {
       document.getElementById("helpModal").classList.add("open");
     });
 
+    document.getElementById("importMergeBtn").addEventListener("click", () => {
+      if (!pendingSharedMap) return;
+      finalizeStatusImport({ ...statusMap, ...pendingSharedMap });
+    });
+    document.getElementById("importReplaceBtn").addEventListener("click", () => {
+      if (!pendingSharedMap) return;
+      finalizeStatusImport({ ...pendingSharedMap });
+    });
+    const cancelImport = () => {
+      pendingSharedMap = null;
+      document.getElementById("importModal").classList.remove("open");
+      clearShareHash();
+    };
+    document.getElementById("importCancelBtn").addEventListener("click", cancelImport);
+    document.getElementById("closeImportModal").addEventListener("click", cancelImport);
+
     document.querySelectorAll(".backdrop").forEach((el) => {
       el.addEventListener("click", (e) => {
-        if (e.target === el) closeModals();
+        if (e.target !== el) return;
+        if (el.id === "importModal") cancelImport();
+        else closeModals();
       });
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderGrid);
-    document.getElementById("countryFilter").addEventListener("change", renderGrid);
-    document.getElementById("statusFilter").addEventListener("change", renderGrid);
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        appliedQuery = searchInput.value.trim();
+        showResultCount = true;
+        renderGrid();
+      }
+    });
+    searchInput.addEventListener("search", () => {
+      appliedQuery = searchInput.value.trim();
+      showResultCount = true;
+      renderGrid();
+    });
+
+    document.getElementById("sortFilter").addEventListener("change", () => {
+      showResultCount = true;
+      renderGrid();
+    });
+    document.getElementById("statusFilter").addEventListener("change", () => {
+      showResultCount = true;
+      renderGrid();
+    });
     document.getElementById("showMarks").addEventListener("change", renderGrid);
-    document.getElementById("shareStatusBtn").addEventListener("click", shareCollectionStatus);
+    document.getElementById("shareBtn").addEventListener("click", shareCollectionStatus);
 
     async function init() {
-      applySharedStatusFromHash();
       const statusMsg = document.getElementById("statusMsg");
+      checkSharedStatusFromUrl();
       try {
         const res = await fetch("/api/items");
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to load catalog.");
         allItems = data.items || [];
-        populateCountries(allItems);
         renderGrid();
       } catch (err) {
         statusMsg.textContent = err.message;
