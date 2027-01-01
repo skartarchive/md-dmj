@@ -98,7 +98,7 @@ export async function onRequestGet({ env }) {
           (p["MD Name"]?.title || []).map((t) => t.plain_text).join("").trim() || "";
         const altName =
           (p["Alt Name"]?.rich_text || []).map((t) => t.plain_text).join("").trim() || "";
-        const collection = (p["Collection"]?.formula?.string || "").split(",").map((s) => s.trim()).filter(Boolean);
+        const collection = (p["Collection"]?.multi_select || []).map((o) => o.name);
         const characters = (p["Characters"]?.multi_select || []).map((o) => o.name);
         const type = (p["Type"]?.multi_select || []).map((o) => o.name);
         const img1 = extractImageUrl(p["IMG1"]);
