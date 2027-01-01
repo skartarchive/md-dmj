@@ -87,12 +87,17 @@ export async function onRequestGet({ env }) {
     }
 
     const items = allResults
-      .filter((page) => {
-        const subItems = page.properties?.["Sub-item"]?.relation || [];
-        return subItems.length === 0;
-      })
       .map((page) => {
         const p = page.properties || {};
+
+        const subItems = p["Sub-item"]?.relation || [];
+        const hasSubItems = subItems.length > 0;
+        const category = (p["Category"]?.select?.name || "").trim();
+
+        const isMdTab = category === "" && !hasSubItems;
+        const isBatchTab = category.toLowerCase() === "batch";
+
+        if (!isMdTab && !isBatchTab) return null;
 
         const mdName =
           (p["MD Name"]?.title || []).map((t) => t.plain_text).join("").trim() || "";
@@ -110,6 +115,8 @@ export async function onRequestGet({ env }) {
 
         return {
           id: page.id,
+          tab: isBatchTab ? "Batch" : "MD",
+          category,
           mdName,
           altName,
           collection,
@@ -124,7 +131,8 @@ export async function onRequestGet({ env }) {
           createdTime: page.created_time || "",
           lastEditedTime: page.last_edited_time || "",
         };
-      });
+      })
+      .filter(Boolean);
 
     return new Response(JSON.stringify({ items }), {
       headers: {
