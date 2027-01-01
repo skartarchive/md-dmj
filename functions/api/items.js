@@ -1,3 +1,40 @@
+function extractImageUrl(prop) {
+  if (!prop) return "";
+  if (prop.type === "url") return (prop.url || "").trim();
+  if (prop.type === "files" && Array.isArray(prop.files) && prop.files.length > 0) {
+    const f = prop.files[0];
+    if (f.type === "external") return (f.external?.url || "").trim();
+    if (f.type === "file") return (f.file?.url || "").trim();
+  }
+  return "";
+}
+
+function extractCode(prop) {
+  if (!prop) return "";
+  if (prop.type === "rich_text") {
+    return (prop.rich_text || []).map((t) => t.plain_text).join("").trim();
+  }
+  if (prop.type === "title") {
+    return (prop.title || []).map((t) => t.plain_text).join("").trim();
+  }
+  if (prop.type === "number" && prop.number !== null && prop.number !== undefined) {
+    return String(prop.number);
+  }
+  if (prop.type === "select") {
+    return (prop.select?.name || "").trim();
+  }
+  if (prop.type === "unique_id" && prop.unique_id) {
+    const prefix = prop.unique_id.prefix ? `${prop.unique_id.prefix}-` : "";
+    return prop.unique_id.number != null ? `${prefix}${prop.unique_id.number}` : "";
+  }
+  if (prop.type === "formula" && prop.formula) {
+    const ft = prop.formula.type;
+    const val = prop.formula[ft];
+    return val != null ? String(val).trim() : "";
+  }
+  return "";
+}
+
 export async function onRequestGet({ env }) {
   const token = env.NOTION_TOKEN;
   const databaseId = env.NOTION_DATABASE_ID;
@@ -27,7 +64,7 @@ export async function onRequestGet({ env }) {
       if (startCursor) body.start_cursor = startCursor;
 
       const res = await fetch(
-        "https://api.notion.com/v1/databases/" + databaseId + "/query",
+        `https://api.notion.com/v1/databases/${databaseId}/query`,
         {
           method: "POST",
           headers,
@@ -51,8 +88,7 @@ export async function onRequestGet({ env }) {
 
     const items = allResults
       .filter((page) => {
-        const p = page.properties || {};
-        const subItems = p["Sub-item"]?.relation || [];
+        const subItems = page.properties?.["Sub-item"]?.relation || [];
         return subItems.length === 0;
       })
       .map((page) => {
@@ -64,10 +100,11 @@ export async function onRequestGet({ env }) {
           (p["Alt Name"]?.rich_text || []).map((t) => t.plain_text).join("").trim() || "";
         const collection = (p["Collection"]?.multi_select || []).map((o) => o.name);
         const characters = (p["Characters"]?.multi_select || []).map((o) => o.name);
-        const types = (p["Type"]?.multi_select || []).map((o) => o.name);
-        const img1 = (p["IMG1"]?.url || "").trim();
-        const img2 = (p["IMG2"]?.url || "").trim();
+        const type = (p["Type"]?.multi_select || []).map((o) => o.name);
+        const img1 = extractImageUrl(p["IMG1"]);
+        const img2 = extractImageUrl(p["IMG2"]);
         const date = p["Date"]?.date?.start || "";
+        const code = extractCode(p["Code"]);
         const country = p["Country"]?.select?.name || "";
         const link = (p["Link"]?.url || "").trim();
 
@@ -77,19 +114,22 @@ export async function onRequestGet({ env }) {
           altName,
           collection,
           characters,
-          types,
+          type,
           img1,
           img2,
           date,
+          code,
           country,
           link,
+          createdTime: page.created_time || "",
+          lastEditedTime: page.last_edited_time || "",
         };
       });
 
     return new Response(JSON.stringify({ items }), {
       headers: {
         "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=60",
+        "Cache-Control": "no-store",
       },
     });
   } catch (err) {
