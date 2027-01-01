@@ -205,16 +205,17 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border: 2.5px solid var(--border);
+      border: none;
       background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 6px;
+      padding: 0;
+      transition: transform 0.15s ease;
     }
 
-    .card:hover .thumb-box { border-color: #3f47a8; }
+    .card:hover .thumb-box { transform: scale(1.02); }
 
     .thumb-box img {
       width: 100%;
@@ -335,9 +336,9 @@
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border: 2.5px solid var(--border);
+      border: none;
       background: #fff;
-      padding: 6px;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -715,8 +716,8 @@
 
     function compareCodeAsc(a, b) {
       if (!a && !b) return 0;
-      if (!a) return 1;
-      if (!b) return -1;
+      if (!a) return -1;
+      if (!b) return 1;
       return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
     }
 
