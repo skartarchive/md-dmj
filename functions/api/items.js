@@ -35,6 +35,30 @@ function extractCode(prop) {
   return "";
 }
 
+function extractCollection(prop) {
+  if (!prop) return [];
+  if (prop.type === "multi_select") {
+    return (prop.multi_select || []).map((o) => o.name).filter(Boolean);
+  }
+  if (prop.type === "formula" && prop.formula) {
+    const ft = prop.formula.type;
+    const val = prop.formula[ft];
+    if (val === null || val === undefined) return [];
+    return String(val)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (prop.type === "rich_text") {
+    const raw = (prop.rich_text || []).map((t) => t.plain_text).join("");
+    return raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
 export async function onRequestGet({ env }) {
   const token = env.NOTION_TOKEN;
   const databaseId = env.NOTION_DATABASE_ID;
@@ -103,7 +127,7 @@ export async function onRequestGet({ env }) {
           (p["MD Name"]?.title || []).map((t) => t.plain_text).join("").trim() || "";
         const altName =
           (p["Alt Name"]?.rich_text || []).map((t) => t.plain_text).join("").trim() || "";
-        const collection = (p["Collection"]?.multi_select || []).map((o) => o.name);
+        const collection = extractCollection(p["Collection"]);
         const characters = (p["Characters"]?.multi_select || []).map((o) => o.name);
         const type = (p["Type"]?.multi_select || []).map((o) => o.name);
         const img1 = extractImageUrl(p["IMG1"]);
